@@ -38,10 +38,10 @@ historico, _ = ac.rodar(2000)                       # frações S, E, I, R por p
 ## Compilar o artigo
 
 ```bash
-cd artigo && pdflatex artigo && bibtex artigo && pdflatex artigo && pdflatex artigo
+cd artigo && pdflatex artigo && pdflatex artigo
 ```
 
-ou envie a pasta `artigo/` junto com `figuras/` para o Overleaf.
+ou, no Overleaf, envie `artigo/artigo.tex` e as figuras `figuras/*.pdf` (o `\graphicspath` procura em `../figuras/` e em `figuras/`).
 
 ## Licença
 

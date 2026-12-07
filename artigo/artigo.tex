@@ -1,0 +1,130 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[brazil]{babel}
+\usepackage{lmodern}
+\usepackage[a4paper,margin=2.1cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage[font=small,labelfont=bf,labelsep=period]{caption}
+\usepackage{booktabs}
+\usepackage[hidelinks]{hyperref}
+\usepackage{xcolor}
+\graphicspath{{../figuras/}{figuras/}}
+\setlength{\parskip}{0.25em}
+
+\newcommand{\repo}{\url{https://github.com/ArthurBritoo/automatos-celulares-epidemia}}
+
+\title{\textbf{Quando a vizinhança importa: autômatos celulares estocásticos para os modelos SIR e SEIR revelam limiar de percolação, oscilações sustentadas e geometria fractal das epidemias}}
+\author{Arthur de Brito Lima\\[2pt]
+\small Universidade Federal Rural de Pernambuco (UFRPE) --- Bacharelado em Sistemas de Informação\\
+\small 14028 Cellular Automata (T01) e Epidemiologia, 2026.2}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent
+Os modelos compartimentais SIR e SEIR supõem mistura homogênea: qualquer suscetível pode encontrar qualquer infeccioso. Em populações reais o contato é local. Implementamos os modelos dos capítulos 1 e 2 de Keeling \& Rohani como um autômato celular (AC) estocástico numa rede quadrada, com um parâmetro $\varepsilon$ que interpola continuamente entre contato puramente local ($\varepsilon=0$) e mistura homogênea ($\varepsilon=1$). No limite $\varepsilon=1$ o AC reproduz as equações diferenciais (tamanho final $0{,}951$ contra $0{,}940$; período das oscilações amortecidas $280$ passos, igual à previsão analítica). Com contato local, os resultados mudam qualitativamente: para o mesmo $R_0=3$ de campo médio, o pico de infecciosos cai 32 vezes e a epidemia dura nove vezes mais; o limiar epidêmico desloca-se de $R_0=1$ para $R_0\approx3$, governado pela transmissibilidade por vizinho e não por $R_0$; e, com demografia, o equilíbrio endêmico estável do SEIR dá lugar a ondas espaciais com período cerca de cinco vezes maior que o previsto. Usando a dimensão de similaridade, validamos o método de contagem de caixas no triângulo de Sierpinski gerado pela Regra 90 ($D=\log3/\log2$) e mostramos que, no limiar, o conjunto de infectados é um fractal com $D=1{,}90\pm0{,}03$, compatível com o valor $91/48$ da percolação crítica. Código e prompts de IA: \repo.
+\end{abstract}
+
+\section*{Introdução}
+
+Desde Kermack e McKendrick\cite{kermack1927}, a epidemiologia matemática descreve epidemias por equações diferenciais ordinárias (EDOs) para as frações de suscetíveis ($S$), expostos ($E$), infecciosos ($I$) e recuperados ($R$)\cite{keeling2008}. Desses modelos vêm conceitos centrais da saúde pública: o número básico de reprodução $R_0$, o limiar $R_0>1$, a relação do tamanho final e o equilíbrio endêmico $S^*=1/R_0$. Todos repousam numa hipótese forte, a \emph{mistura homogênea}. Na prática, a transmissão ocorre entre vizinhos, colegas e familiares, isto é, numa estrutura espacial.
+
+Autômatos celulares (ACs) são o modelo mínimo de um sistema espacialmente estendido: uma rede de células, cada uma com um número finito de estados, atualizadas por uma regra local\cite{vonneumann1966,wolfram1983,princeton}. A mesma simplicidade que gera, na Regra 90 de Wolfram, um triângulo de Sierpinski a partir de uma única célula permite escrever as transições SIR/SEIR como regras locais\cite{white2007}. Isso faz do AC um laboratório natural para a pergunta deste trabalho: \emph{o que muda nos resultados clássicos dos capítulos 1 e 2 de Keeling \& Rohani quando o contato passa a ser local?}
+
+Nossa contribuição é um código aberto e reprodutível (\repo) que (i)~implementa os modelos SIR e SEIR, com e sem demografia, como AC estocástico; (ii)~introduz um parâmetro de mistura $\varepsilon$ que conecta o AC exatamente às EDOs no limite $\varepsilon=1$, permitindo validação quantitativa; e (iii)~mede a \emph{dimensão de similaridade} dos padrões gerados, ligando a dinâmica epidêmica à teoria de fractais e de percolação\cite{grassberger1983,mollison1977}. O trabalho serve como entrega única das disciplinas de Autômatos Celulares e de Epidemiologia.
+
+\section*{Resultados}
+
+\paragraph{O AC reproduz as EDOs no limite de mistura homogênea.}
+Fixamos $R_0=3$ de campo médio e período infeccioso médio de 10 passos ($\gamma=0{,}1$). Com $\varepsilon=1$, as dez réplicas numa rede de $200\times200$ seguem a solução da EDO SIR (Fig.~\ref{fig:sir}): o tamanho final médio é $r_\infty=0{,}951\pm0{,}001$, contra $0{,}940$ da relação $r_\infty=1-e^{-R_0 r_\infty}$. A pequena diferença vem da atualização síncrona em tempo discreto. O pico de infecciosos ($0{,}32$) ocorre em $t\approx47$.
+
+\paragraph{Contato local achata e alonga a epidemia.}
+Com os mesmos parâmetros e $\varepsilon=0$ (só os 8 vizinhos de Moore), a epidemia deixa de ser uma onda temporal e vira uma \emph{frente espacial} que avança a partir dos focos iniciais (Fig.~\ref{fig:onda}). O pico de infecciosos cai de $0{,}32$ para $0{,}0099$ (32 vezes menor) e ocorre em $t\approx444$ em vez de $47$. A epidemia dura em média $1581$ passos, contra $170$, e atinge só $59\%\pm6\%$ da população, contra $95\%$ (Fig.~\ref{fig:sir}). Basta $10\%$ de contatos aleatórios ($\varepsilon=0{,}1$) para recuperar boa parte do comportamento de campo médio ($r_\infty=0{,}89$, pico $0{,}18$), um efeito análogo ao das redes de mundo pequeno\cite{watts1998}.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.92\textwidth]{fig1_sir_curvas}
+\caption{\textbf{SIR fechado: AC versus EDO.} Rede $200\times200$, $R_0=3$ de campo médio, $\gamma=0{,}1$, 10 réplicas por valor de $\varepsilon$ (linhas finas). \textbf{a}, fração infecciosa (escala log). \textbf{b}, fração recuperada. Linha tracejada: EDO de Keeling \& Rohani com $\beta=-z\ln(1-p)$.}
+\label{fig:sir}
+\end{figure}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.78\textwidth]{fig2_onda_sir}
+\caption{\textbf{Frente epidêmica no AC local} ($\varepsilon=0$, $R_0=5$ de campo médio). Cinza-claro: $S$; vermelho: $I$; azul: $R$. A infecção só existe numa faixa estreita na borda do aglomerado, e por isso a epidemia local é lenta.}
+\label{fig:onda}
+\end{figure}
+
+\paragraph{O limiar epidêmico é de percolação, não $R_0=1$.}
+Varrendo $R_0$ de $0{,}5$ a $6$ (Fig.~\ref{fig:final}), o AC com $\varepsilon=1$ segue a curva do tamanho final das EDOs, incluindo o limiar em $R_0=1$ (para $R_0=1{,}25$: $0{,}368$ contra $0{,}371$). Com $\varepsilon=0$, porém, nenhuma epidemia grande ocorre até $R_0\approx2{,}5$. A transição acontece entre $R_0=2{,}75$ ($r_\infty=0{,}27$) e $R_0=3{,}0$ ($r_\infty=0{,}67$). Nessa região a grandeza relevante é a \emph{transmissibilidade} $T$, a probabilidade de um infeccioso contaminar um vizinho específico antes de se recuperar: a transição ocorre em $T_c\approx0{,}27$--$0{,}29$. É o comportamento esperado de uma epidemia SIR espacial, que pertence à classe de universalidade da percolação dinâmica\cite{grassberger1983,kuulasmaa1982}. Assim, $R_0>1$ é necessário mas está longe de ser suficiente quando o contato é local: uma doença com $R_0=2$ calculado por mistura homogênea pode simplesmente não se espalhar numa população espacialmente estruturada.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.48\textwidth]{fig3_tamanho_final}
+\caption{\textbf{Tamanho final versus $R_0$.} Rede $150\times150$, 6 réplicas por ponto (média $\pm$ desvio-padrão). Tracejado: relação do tamanho final da EDO SIR.}
+\label{fig:final}
+\end{figure}
+
+\paragraph{Com demografia, o equilíbrio endêmico vira ondas espaciais.}
+No SEIR com natalidade e mortalidade ($\mu=10^{-3}$, $\sigma=0{,}2$, $\gamma=0{,}1$, $R_0=8$; rede $300\times300$), a EDO prevê oscilações amortecidas com período $T\approx2\pi\sqrt{AG}=279{,}5$ passos, convergindo para $S^*=1/R_0=0{,}125$ e $I^*=0{,}0082$\cite{keeling2008}. O AC com $\varepsilon=1$ confirma isso (Fig.~\ref{fig:seir}a): período medido de $280{,}5$ passos na EDO, e $\bar S=0{,}119$ e $\bar I=0{,}0087$ na segunda metade da simulação, com flutuações de apenas $10\%$. Com $\varepsilon=0$, a dinâmica é qualitativamente outra. Não há convergência: surgem oscilações \emph{sustentadas} de grande amplitude (coeficiente de variação de $I$ igual a $0{,}85$), com período de $1415$ passos, cinco vezes o previsto. A fração média de suscetíveis é $\bar S=0{,}46$, quase quatro vezes $1/R_0$. A Fig.~\ref{fig:seir}b mostra a razão: a rede se divide em manchas de imunes e suscetíveis, varridas por frentes de infecção. A depleção local de suscetíveis em torno de cada infeccioso reduz a reprodução efetiva, e o tempo que a frente leva para voltar a uma região recém-reabastecida de suscetíveis fixa um novo período. Logo após a primeira onda, $I$ chegou a zero e a infecção só voltou por importação ($10^{-6}$ por suscetível por passo). Esse \emph{fade-out} é típico de populações estruturadas\cite{keeling2008}.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.92\textwidth]{fig4_seir_endemico}
+\caption{\textbf{SEIR com demografia.} \textbf{a}, suscetíveis (acima) e infecciosos (abaixo, escala log) para o AC local, o AC de mistura homogênea e a EDO; linha pontilhada: $S^*=1/R_0$. \textbf{b}, estado da rede local em $t=6000$ (cores como na Fig.~\ref{fig:onda}; amarelo: $E$).}
+\label{fig:seir}
+\end{figure}
+
+\paragraph{A dimensão de similaridade mede a geometria da epidemia.}
+Um conjunto formado por $N$ cópias de si mesmo, reduzidas pelo fator $s$, tem dimensão de similaridade $D=\log N/\log(1/s)$\cite{mandelbrot1982}. O triângulo de Sierpinski gerado pela Regra 90 a partir de uma célula tem $N=3$ e $s=1/2$, ou seja, $D=\log3/\log2\approx1{,}5850$. Medido por contagem de caixas ($N(\epsilon)\sim\epsilon^{-D}$), obtivemos $D=1{,}5850$ (Fig.~\ref{fig:fractal}a,c), o que valida o método. Aplicamos então o mesmo método ao conjunto de células \emph{já infectadas} no AC SIR local, semeado no centro de uma rede $257\times257$ e analisado numa janela central de $128\times128$ (10 réplicas por $T$). Longe do limiar ($T=0{,}5$), o conjunto é compacto: $D=1{,}999$. Perto dele, torna-se rendado e cheio de buracos em todas as escalas (Fig.~\ref{fig:fractal}b). Para $T=0{,}30$, 9 de 10 surtos atravessaram a rede, com $D=1{,}897\pm0{,}027$, compatível com a dimensão fractal do aglomerado de percolação crítica em duas dimensões, $D=91/48\approx1{,}896$\cite{stauffer1994}. Para $T=0{,}35$, obtivemos $D=1{,}985$. Para $T=0{,}28$, só 2 de 10 surtos atravessaram a rede, com $D=1{,}78$. A dimensão fractal funciona, portanto, como um termômetro geométrico da proximidade do limiar epidêmico.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.95\textwidth]{fig5_fractal}
+\caption{\textbf{Dimensão de similaridade.} \textbf{a}, Regra 90 a partir de uma célula (triângulo de Sierpinski). \textbf{b}, células já infectadas num surto típico do AC local perto do limiar ($T=0{,}30$). \textbf{c}, contagem de caixas; as inclinações dão $D$. Na Regra 90 a escala $\epsilon=1$ é excluída do ajuste porque o padrão ocupa só sítios alternados.}
+\label{fig:fractal}
+\end{figure}
+
+\section*{Discussão}
+
+O código serve a três públicos. Para o \textbf{ensino}, mostra num único módulo de menos de 200 linhas, como regras locais simples geram fenômenos coletivos: frentes de onda, transições de fase, oscilações e fractais, ou seja, o programa da disciplina de Autômatos Celulares\cite{wolfram1983,princeton} aplicado a um problema real. Para a \textbf{epidemiologia}, quantifica quanto os resultados de campo médio\cite{keeling2008} podem errar quando o contato é local: o pico, a duração, o limiar e o equilíbrio endêmico mudam por fatores de 3 a 32. Isso importa para o planejamento de leitos e de campanhas de vacinação. O parâmetro $\varepsilon$ mostra também que pequenas quantidades de contato de longa distância (viagens, eventos de massa) bastam para restaurar a dinâmica explosiva das EDOs, o que justifica as intervenções que cortam esses contatos. Para a \textbf{pesquisa}, oferece uma base reprodutível, com sementes fixas e todos os números regerados por um único script, que pode ser estendida a vacinação espacial, redes reais de contato ou sazonalidade.
+
+As limitações são as de um modelo mínimo: rede regular e periódica, períodos latente e infeccioso geométricos (sem memória), atualização síncrona e população fixa por célula. A atualização síncrona explica o pequeno desvio de 1\% entre o AC de mistura homogênea e a EDO. Os limiares e as dimensões medidos sofrem efeitos de tamanho finito. Redes maiores e análise de escala de tamanho finito refinariam $T_c$ e $D$.
+
+\section*{Métodos}
+
+\paragraph{Autômato celular.} Cada célula de uma rede $L\times L$ com contorno periódico está num estado $S,E,I$ ou $R$. A cada passo, todas as células são atualizadas simultaneamente: um suscetível com $k$ vizinhos infecciosos (vizinhança de Moore, $z=8$) torna-se exposto (SEIR) ou infeccioso (SIR) com probabilidade
+\begin{equation}
+P_\text{inf}=1-(1-p)^{\,n_\text{ef}},\qquad n_\text{ef}=(1-\varepsilon)\,k+\varepsilon\, z\, i,
+\end{equation}
+em que $p$ é a probabilidade de transmissão por contato e $i$ é a fração global de infecciosos. As transições $E\to I$ e $I\to R$ ocorrem com probabilidades $\sigma$ e $\gamma$ por passo. Com demografia, cada célula morre com probabilidade $\mu$ e é substituída por um suscetível. A importação de casos acrescenta uma probabilidade $\eta$ de infecção externa por suscetível.
+
+\paragraph{Correspondência com as EDOs.} Para $\varepsilon=1$, $P_\text{inf}=1-e^{-\beta i}$ com $\beta=-z\ln(1-p)$, e as probabilidades por passo convertem-se em taxas por $r=-\ln(1-\text{prob})$. As EDOs SIR e SEIR (com e sem demografia) de Keeling \& Rohani\cite{keeling2008} são integradas com LSODA (SciPy). Os resultados analíticos usados foram $R_0=\beta\sigma/[(\sigma+\mu)(\gamma+\mu)]$, a relação do tamanho final, o equilíbrio endêmico e o período $2\pi\sqrt{AG}$, com $A=1/[\mu(R_0-1)]$ e $G=1/(\gamma+\mu)+1/(\sigma+\mu)$. A transmissibilidade por vizinho é $T=p/(p+\gamma-p\gamma)$.
+
+\paragraph{Dimensão fractal.} Para a contagem de caixas, a máscara binária é particionada em caixas de lado $\epsilon=2^k$ e conta-se o número $N(\epsilon)$ de caixas ocupadas. $D$ é a inclinação do ajuste linear de $\log N$ contra $\log(1/\epsilon)$. Para os aglomerados epidêmicos, a simulação parte de um bloco $3\times3$ de infecciosos no centro e para quando o conjunto infectado toca a borda, para evitar que o aglomerado dê a volta pelo contorno periódico. Só os surtos que atravessam a rede entram na média.
+
+\paragraph{Reprodutibilidade.} Python 3.12, NumPy, SciPy e Matplotlib. O comando \texttt{python experimentos.py} regenera todas as figuras e o arquivo \texttt{resultados/resultados.json}, de onde vêm todos os números deste texto, em cerca de 5 minutos num notebook comum.
+
+\section*{Disponibilidade de código e uso de IA}
+Código-fonte, figuras, resultados e este artigo: \repo. O texto integral dos prompts enviados à IA (Claude Code, modelo Claude Opus 5.5, Anthropic), usada como assistente de programação e de redação, está no arquivo \texttt{PROMPT\_IA.md} do repositório: \url{https://github.com/ArthurBritoo/automatos-celulares-epidemia/blob/main/PROMPT_IA.md}.
+
+\begin{thebibliography}{99}\small
+\bibitem{keeling2008} Keeling, M. J. \& Rohani, P. \emph{Modeling Infectious Diseases in Humans and Animals} (Princeton University Press, 2008).
+\bibitem{kermack1927} Kermack, W. O. \& McKendrick, A. G. A contribution to the mathematical theory of epidemics. \emph{Proc. R. Soc. Lond. A} \textbf{115}, 700--721 (1927).
+\bibitem{vonneumann1966} von Neumann, J. \emph{Theory of Self-Reproducing Automata} (University of Illinois Press, 1966).
+\bibitem{wolfram1983} Wolfram, S. Statistical mechanics of cellular automata. \emph{Rev. Mod. Phys.} \textbf{55}, 601--644 (1983).
+\bibitem{princeton} Princeton University. COS 126: Cellular automata (notas de aula, 2002). \url{https://www.cs.princeton.edu/courses/archive/fall02/cs126/lectures/P4-4up.pdf}
+\bibitem{white2007} White, S. H., del Rey, A. M. \& Sánchez, G. R. Modeling epidemics using cellular automata. \emph{Appl. Math. Comput.} \textbf{186}, 193--202 (2007).
+\bibitem{grassberger1983} Grassberger, P. On the critical behavior of the general epidemic process and dynamical percolation. \emph{Math. Biosci.} \textbf{63}, 157--172 (1983).
+\bibitem{mollison1977} Mollison, D. Spatial contact models for ecological and epidemic spread. \emph{J. R. Stat. Soc. B} \textbf{39}, 283--326 (1977).
+\bibitem{kuulasmaa1982} Kuulasmaa, K. The spatial general epidemic and locally dependent random graphs. \emph{J. Appl. Probab.} \textbf{19}, 745--758 (1982).
+\bibitem{watts1998} Watts, D. J. \& Strogatz, S. H. Collective dynamics of `small-world' networks. \emph{Nature} \textbf{393}, 440--442 (1998).
+\bibitem{mandelbrot1982} Mandelbrot, B. B. \emph{The Fractal Geometry of Nature} (W. H. Freeman, 1982).
+\bibitem{stauffer1994} Stauffer, D. \& Aharony, A. \emph{Introduction to Percolation Theory}, 2nd edn (Taylor \& Francis, 1994).
+\end{thebibliography}
+
+\end{document}

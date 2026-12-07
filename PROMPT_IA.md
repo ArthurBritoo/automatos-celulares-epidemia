@@ -35,6 +35,20 @@ O enunciado da entrega final foi colado como prompt, sem instruções adicionais
 | Idioma do artigo | Português |
 | Formato | Python + LaTeX |
 
+## Prompts seguintes (texto integral)
+
+> feito tudo? posso enviar para o professor?
+
+> Arthur de Brito Lima
+>
+> Vcoê nõ consegue criar no git hub? libero todos acessos patra voce
+
+> con sgeuiu conectar com o github?
+
+> okk
+
+> já terminou? pode subir pro github
+
 ## O que a IA produziu
 
 Implementação do pacote `ca_epidemia/`, do script `experimentos.py`, das

@@ -15,6 +15,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 from matplotlib.colors import ListedColormap
 import numpy as np
+from scipy.signal import find_peaks
 
 from ca_epidemia import AutomatoEpidemico, ParametrosAC, S, E, I, R, edo, fractal
 
@@ -143,8 +144,10 @@ def experimento3(L=300, T=6000, R0=8.0, gamma=0.1, sigma=0.2, mu=1 / 1000,
     b, s_, g_, m_ = base.beta, base.taxa_sigma, base.taxa_gamma, base.taxa_mu
     R0_ode, s_eq, e_eq, i_eq = edo.equilibrio_endemico_seir(b, s_, g_, m_)
     t_ode, s_o, e_o, i_o, _ = edo.seir(b, s_, g_, m_, [1 - 1e-3, 0, 1e-3], T)
+    picos_ode, _ = find_peaks(s_o, prominence=1e-3)
     res.update({"S_eq_edo": s_eq, "I_eq_edo": i_eq,
-                "periodo_previsto": float(edo.periodo_oscilacoes(R0_ode, m_, g_, s_))})
+                "periodo_previsto": float(edo.periodo_oscilacoes(R0_ode, m_, g_, s_)),
+                "periodo_edo_medido": float(np.diff(t_ode[picos_ode[:4]]).mean())})
 
     fig = plt.figure(figsize=(7.2, 4.6))
     gs = fig.add_gridspec(2, 3, height_ratios=[1, 1.05])
@@ -165,6 +168,10 @@ def experimento3(L=300, T=6000, R0=8.0, gamma=0.1, sigma=0.2, mu=1 / 1000,
         res[f"eps={eps:g}"] = {"S_medio": float(cauda[:, S].mean()),
                                "I_medio": float(cauda[:, I].mean()),
                                "I_cv": float(cauda[:, I].std() / cauda[:, I].mean())}
+        if eps == 0:   # período das oscilações sustentadas: distância média entre picos de S
+            picos, _ = find_peaks(h[:, S], prominence=0.1, distance=300)
+            res["eps=0"]["picos_S"] = picos.tolist()
+            res["eps=0"]["periodo_medido"] = float(np.diff(picos).mean())
         axs.plot(h[:, S], color=CORES_EPS[eps], lw=0.8, label=rf"AC, $\varepsilon={eps:g}$")
         axi.plot(h[:, I], color=CORES_EPS[eps], lw=0.8)
     axs.axhline(s_eq, color="gray", lw=0.6, ls=":")
@@ -212,8 +219,7 @@ def experimento4(gamma=0.1, L=257, reps=10):
     for Tt in Ts:
         p = Tt * gamma / (1 - Tt * (1 - gamma))   # inverte T = p/(p+g-pg)
         par = ParametrosAC(p=p, gamma=gamma)
-        melhor = None
-        Ds = []
+        Ds, mascaras = [], []
         for k in range(reps):
             ac = AutomatoEpidemico(L, par, seed=5000 + k)
             ac.grade[c - 1:c + 2, c - 1:c + 2] = I
@@ -226,12 +232,13 @@ def experimento4(gamma=0.1, L=257, reps=10):
             janela = m[c - 64:c + 64, c - 64:c + 64]   # região central 128x128
             D, e, tam, n = fractal.dimensao_box_counting(janela, faixa=(0, 6))
             Ds.append(D)
-            if melhor is None or m.sum() > melhor.sum():
-                melhor = m.copy()
+            mascaras.append(m.copy())
         res["aglomerados"].append({"T": Tt, "p": p, "n_validos": len(Ds),
                                    "D_media": float(np.mean(Ds)) if Ds else None,
                                    "D_dp": float(np.std(Ds)) if Ds else None})
-        maiores[Tt] = melhor
+        # aglomerado típico: o de D mais próximo da mediana
+        maiores[Tt] = (mascaras[int(np.argmin(np.abs(np.array(Ds) - np.median(Ds))))]
+                       if Ds else None)
 
     fig, ax = plt.subplots(1, 3, figsize=(7.2, 2.5))
     ax[0].imshow(tri[:256, 256:769], cmap="Greys", interpolation="nearest")
@@ -239,15 +246,16 @@ def experimento4(gamma=0.1, L=257, reps=10):
     Tcrit = 0.30
     if maiores[Tcrit] is not None:
         ax[1].imshow(maiores[Tcrit], cmap="Greys", interpolation="nearest")
-    ax[1].set_title(f"já infectados, T = {Tcrit}"); ax[1].axis("off")
-    ax[2].loglog(1 / tam90, n90, "o-", ms=3, color="k",
+    ax[1].set_title(f"já infectados, T = {Tcrit:.2f}", fontsize=9); ax[1].axis("off")
+    ax[0].set_title("Regra 90 (Sierpinski)", fontsize=9)
+    ax[2].loglog(tam90, n90, "o-", ms=3, color="k",
                  label=f"Regra 90: D = {D90:.3f}")
     if maiores[Tcrit] is not None:
         Dc, _, tc, nc = fractal.dimensao_box_counting(
             maiores[Tcrit][c - 64:c + 64, c - 64:c + 64], faixa=(0, 6))
-        ax[2].loglog(1 / tc, nc, "s-", ms=3, color="#c8102e",
-                     label=f"AC, T = {Tcrit}: D = {Dc:.3f}")
-    ax[2].set_xlabel(r"$1/\epsilon$"); ax[2].set_ylabel(r"$N(\epsilon)$")
+        ax[2].loglog(tc, nc, "s-", ms=3, color="#c8102e",
+                     label=f"AC, T = {Tcrit:.2f}: D = {Dc:.3f}")
+    ax[2].set_xlabel(r"lado da caixa $\epsilon$ (células)"); ax[2].set_ylabel(r"$N(\epsilon)$")
     ax[2].legend(frameon=False, fontsize=7)
     for a, tag in zip(ax, "abc"):
         a.text(-0.08, 1.04, tag, transform=a.transAxes, fontweight="bold", fontsize=11)
