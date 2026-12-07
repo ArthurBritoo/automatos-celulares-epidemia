@@ -7,3 +7,4 @@ artigo/*.out
 artigo/*.bbl
 artigo/*.blg
 artigo/*.synctex.gz
+*.log
