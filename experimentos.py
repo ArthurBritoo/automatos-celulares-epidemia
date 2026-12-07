@@ -256,7 +256,7 @@ def experimento4(gamma=0.1, L=257, reps=10):
         ax[2].loglog(tc, nc, "s-", ms=3, color="#c8102e",
                      label=f"AC, T = {Tcrit:.2f}: D = {Dc:.3f}")
     ax[2].set_xlabel(r"lado da caixa $\epsilon$ (células)"); ax[2].set_ylabel(r"$N(\epsilon)$")
-    ax[2].legend(frameon=False, fontsize=7)
+    ax[2].legend(frameon=False, fontsize=7, loc="lower left")
     for a, tag in zip(ax, "abc"):
         a.text(-0.08, 1.04, tag, transform=a.transAxes, fontweight="bold", fontsize=11)
     fig.tight_layout()
